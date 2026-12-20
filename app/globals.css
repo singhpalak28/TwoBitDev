@@ -1,0 +1,661 @@
+@import "tailwindcss";
+
+:root {
+  --navy: #030164;
+  --indigo: #363199;
+  --ocean: #2d7495;
+  --yellow: #e8e085;
+  --cream: #faf9f2;
+  --ink: #05042e;
+  --background: #faf9f2;
+  --foreground: #030164;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-navy: var(--navy);
+  --color-indigo: var(--indigo);
+  --color-ocean: var(--ocean);
+  --color-yellow: var(--yellow);
+  --color-cream: var(--cream);
+  --color-ink: var(--ink);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-bricolage);
+  --font-logo: var(--font-logo-mono-src);
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  font-optical-sizing: auto;
+}
+
+/* Custom cursor replaces the native one on fine pointers. */
+@media (pointer: fine) {
+  html,
+  body,
+  *,
+  *::before,
+  *::after {
+    cursor: none !important;
+  }
+}
+
+/* Smooth scrolling is an enhancement: gate it behind the motion preference. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+[id] {
+  scroll-margin-top: 6rem;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  overflow-x: clip;
+}
+
+::selection {
+  background: #e8e085;
+  color: #030164;
+}
+
+/* Custom scrollbar (progressive enhancement) */
+@media (pointer: fine) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: #363199 #f1eee1;
+  }
+}
+
+/* Grain textures */
+.grain::before,
+.grain-dark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+.grain::before {
+  opacity: 0.04;
+  mix-blend-mode: multiply;
+}
+
+.grain-dark::before {
+  opacity: 0.07;
+  mix-blend-mode: soft-light;
+}
+
+/* Blueprint grid */
+.grid-lines {
+  background-image:
+    linear-gradient(rgba(3, 1, 100, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(3, 1, 100, 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+.grid-lines-light {
+  background-image:
+    linear-gradient(rgba(232, 224, 133, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(232, 224, 133, 0.07) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.hover-wash {
+  transition: background-color 300ms ease;
+}
+
+.hover-wash:hover {
+  background-color: color-mix(in srgb, currentColor 5%, transparent);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.text-outline-yellow {
+  -webkit-text-stroke: 1px rgba(232, 224, 133, 0.3);
+  color: transparent;
+}
+
+.text-outline-navy {
+  -webkit-text-stroke: 1px rgba(3, 1, 100, 0.16);
+  color: transparent;
+}
+
+/* ── Living atmosphere ─────────────────────────────────────────
+   Soft colour fields drift behind sections. Parallax is handled by
+   GSAP on the wrapper; the inner layer keeps its own slow idle drift. */
+.aurora {
+  border-radius: 9999px;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+}
+
+@keyframes aurora-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(3.5%, -4%, 0) scale(1.07);
+  }
+  66% {
+    transform: translate3d(-3%, 2.5%, 0) scale(0.96);
+  }
+}
+
+@keyframes scroll-cue {
+  0% {
+    transform: translateY(-110%);
+  }
+  55%,
+  100% {
+    transform: translateY(230%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .aurora {
+    animation: aurora-drift 24s ease-in-out infinite;
+  }
+
+  .scroll-cue-line {
+    animation: scroll-cue 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+}
+
+/* Gentle hover lift used on decorative cards / plates. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lift {
+    transition:
+      transform 500ms var(--ease-fluid),
+      box-shadow 500ms var(--ease-fluid);
+  }
+
+  .lift:hover {
+    transform: translateY(-4px);
+  }
+}
+
+/* ── Fluid controls & materials (Apple-inspired) ─────────────────
+   Feedback lands on press, surfaces read as translucent materials,
+   and every interaction has reduced-motion/transparency fallbacks. */
+:root {
+  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 2.5rem;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+  text-decoration: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    box-shadow 260ms var(--ease-fluid),
+    filter 180ms ease;
+}
+
+.btn:active {
+  transform: scale(0.965);
+  transition-duration: 70ms;
+}
+
+.btn-primary {
+  background: var(--navy);
+  color: var(--cream);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 12px 28px -14px rgba(3, 1, 100, 0.72);
+}
+
+.btn-accent {
+  background: var(--yellow);
+  color: var(--navy);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 12px 26px -14px rgba(0, 0, 0, 0.45);
+}
+
+.btn-glass-light {
+  background: rgba(250, 249, 242, 0.62);
+  color: var(--navy);
+  border-color: rgba(3, 1, 100, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    0 10px 26px -18px rgba(3, 1, 100, 0.38);
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+}
+
+.btn-glass-dark {
+  background: rgba(232, 224, 133, 0.08);
+  color: var(--yellow);
+  border-color: rgba(232, 224, 133, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(232, 224, 133, 0.14),
+    0 10px 26px -18px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+
+.btn-ghost-light {
+  background: transparent;
+  color: var(--navy);
+  border-color: rgba(3, 1, 100, 0.18);
+}
+
+.btn-ghost-dark {
+  background: transparent;
+  color: var(--cream);
+  border-color: rgba(250, 249, 242, 0.16);
+}
+
+@media (hover: hover) {
+  .btn-primary:hover {
+    background: var(--indigo);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 16px 34px -14px rgba(54, 49, 153, 0.72);
+  }
+
+  .btn-accent:hover {
+    background: #f2eaa1;
+  }
+
+  .btn-glass-light:hover {
+    background: rgba(255, 255, 255, 0.84);
+    border-color: rgba(3, 1, 100, 0.18);
+  }
+
+  .btn-glass-dark:hover {
+    background: rgba(232, 224, 133, 0.16);
+    border-color: rgba(232, 224, 133, 0.4);
+  }
+
+  .btn-ghost-light:hover {
+    background: rgba(3, 1, 100, 0.055);
+    border-color: rgba(3, 1, 100, 0.28);
+  }
+
+  .btn-ghost-dark:hover {
+    background: rgba(250, 249, 242, 0.07);
+    border-color: rgba(250, 249, 242, 0.32);
+  }
+}
+
+.press {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    box-shadow 240ms var(--ease-fluid);
+}
+
+.press:active {
+  transform: scale(0.96);
+  transition-duration: 70ms;
+}
+
+/* ── Dark-blue notched navbar ──────────────────────────────────
+   Deep navy glass with a yellow silhouette outline, glow and
+   drop shadow. The bar spans full width at the top strip and
+   narrows into a hanging tab via SVG clip paths (see nav.tsx). */
+.notch-shadow {
+  filter:
+    drop-shadow(0 0 0.5px rgba(232, 224, 133, 1))
+    drop-shadow(0 0 0.6px rgba(232, 224, 133, 0.95))
+    drop-shadow(0 2px 6px rgba(232, 224, 133, 0.32))
+    drop-shadow(0 12px 20px rgba(2, 1, 77, 0.52));
+  transition: filter 320ms ease;
+}
+
+[data-scrolled] .notch-shadow {
+  filter:
+    drop-shadow(0 0 0.5px rgba(232, 224, 133, 1))
+    drop-shadow(0 0 0.7px rgba(232, 224, 133, 1))
+    drop-shadow(0 3px 8px rgba(232, 224, 133, 0.38))
+    drop-shadow(0 16px 26px rgba(2, 1, 77, 0.6));
+}
+
+.notch-bg {
+  background:
+    linear-gradient(
+        90deg,
+        rgba(232, 224, 133, 0.85),
+        rgba(232, 224, 133, 0.12) 34%
+      )
+      bottom / 100% 1px no-repeat,
+    linear-gradient(
+      100deg,
+      rgba(54, 49, 153, 0.6) 0%,
+      rgba(54, 49, 153, 0.2) 34%,
+      rgba(3, 1, 100, 0) 52%,
+      rgba(45, 116, 149, 0.26) 68%,
+      rgba(45, 116, 149, 0.5) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.1),
+      rgba(255, 255, 255, 0) 45%
+    ),
+    rgba(3, 1, 100, 0.9);
+  border-bottom: 1px solid rgba(232, 224, 133, 0.45);
+  box-shadow: inset 0 1px 0 rgba(232, 224, 133, 0.22);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  transition:
+    background-color 300ms ease,
+    border-color 300ms ease;
+}
+
+[data-scrolled] .notch-bg {
+  background-color: rgba(2, 1, 77, 0.96);
+  border-bottom-color: rgba(232, 224, 133, 0.68);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+}
+
+.notch-panel {
+  background:
+    linear-gradient(
+      100deg,
+      rgba(54, 49, 153, 0.52),
+      rgba(3, 1, 100, 0) 48%,
+      rgba(45, 116, 149, 0.38)
+    ),
+    rgba(3, 1, 100, 0.93);
+  border: 1px solid rgba(232, 224, 133, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(232, 224, 133, 0.18),
+    0 0 0 1px rgba(232, 224, 133, 0.08),
+    0 10px 26px -8px rgba(232, 224, 133, 0.26),
+    0 30px 70px -28px rgba(2, 1, 77, 0.72);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+}
+
+.nav-pill {
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    box-shadow 240ms var(--ease-fluid),
+    transform 260ms var(--ease-fluid);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .nav-pill:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.nav-pill:active {
+  transform: scale(0.97);
+  transition-duration: 80ms;
+}
+
+.glass-light {
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(3, 1, 100, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    0 16px 40px -24px rgba(3, 1, 100, 0.35);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+}
+
+.glass-dark {
+  background: rgba(3, 1, 100, 0.55);
+  border: 1px solid rgba(250, 249, 242, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 28px 70px -28px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+}
+
+.service-row {
+  border: 1px solid transparent;
+  border-radius: 1.5rem;
+  transition:
+    background-color 280ms var(--ease-fluid),
+    border-color 280ms var(--ease-fluid),
+    box-shadow 300ms var(--ease-fluid);
+}
+
+.service-row-active {
+  background: rgba(255, 255, 255, 0.55);
+  border-color: rgba(3, 1, 100, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 16px 40px -28px rgba(3, 1, 100, 0.4);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+
+@media (hover: hover) {
+  .service-row:not(.service-row-active):hover {
+    background: rgba(3, 1, 100, 0.03);
+  }
+}
+
+.field {
+  width: 100%;
+  border-radius: 1rem;
+  border: 1px solid rgba(3, 1, 100, 0.16);
+  background: rgba(250, 249, 242, 0.4);
+  color: var(--navy);
+  box-shadow:
+    inset 0 1px 2px rgba(3, 1, 100, 0.05),
+    0 1px 0 rgba(255, 255, 255, 0.35);
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease,
+    box-shadow 220ms var(--ease-fluid);
+}
+
+.field::placeholder {
+  color: rgba(3, 1, 100, 0.36);
+}
+
+@media (hover: hover) {
+  .field:hover {
+    border-color: rgba(3, 1, 100, 0.26);
+  }
+}
+
+.field:focus {
+  outline: none;
+  border-color: rgba(3, 1, 100, 0.5);
+  background: rgba(250, 249, 242, 0.78);
+  box-shadow:
+    inset 0 1px 2px rgba(3, 1, 100, 0.04),
+    0 0 0 4px rgba(3, 1, 100, 0.1);
+}
+
+.field:focus-visible {
+  outline: none;
+}
+
+/* Focus visible — high contrast on every surface */
+:focus-visible {
+  outline: 2px solid var(--indigo);
+  outline-offset: 3px;
+}
+
+.on-dark :focus-visible {
+  outline-color: var(--yellow);
+}
+
+/* Tiered reduced-motion backstop.
+   Animations (loop floats, pings) stop; JS-driven motion is gated in
+   gsap.matchMedia; transform-based CSS hovers use `motion-safe:` so that
+   Tier 3 colour/opacity/focus transitions survive. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .btn:active,
+  .press:active,
+  .nav-pill:active {
+    transform: none !important;
+    filter: brightness(0.94);
+    transition-duration: 120ms;
+  }
+
+  [data-parallax],
+  [data-hero-parallax] {
+    transform: none !important;
+  }
+}
+
+/* Solid, legible fallbacks when transparency is reduced. */
+@media (prefers-reduced-transparency: reduce) {
+  .notch-bg,
+  [data-scrolled] .notch-bg {
+    background: #030164;
+    border-bottom-color: var(--yellow);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .notch-panel {
+    background: #02014d;
+    border-color: var(--yellow);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .notch-shadow {
+    filter:
+      drop-shadow(0 0 1px rgba(232, 224, 133, 0.95))
+      drop-shadow(0 8px 14px rgba(2, 1, 77, 0.45));
+  }
+
+  .notch-backdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(5, 4, 46, 0.34);
+  }
+
+  .glass-light,
+  .service-row-active,
+  .btn-glass-light {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .glass-dark,
+  .btn-glass-dark {
+    background: rgb(3, 1, 100);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* Stronger definitions for increased contrast. */
+@media (prefers-contrast: more) {
+  .btn {
+    border-width: 2px;
+  }
+
+  .btn-primary {
+    border-color: var(--cream);
+  }
+
+  .btn-accent {
+    border-color: var(--navy);
+  }
+
+  .btn-glass-light,
+  .btn-ghost-light {
+    background: #ffffff;
+    border-color: var(--navy);
+    color: var(--navy);
+  }
+
+  .btn-glass-dark,
+  .btn-ghost-dark {
+    background: #02014d;
+    border-color: var(--yellow);
+    color: var(--yellow);
+  }
+
+  .notch-bg,
+  [data-scrolled] .notch-bg,
+  .notch-panel {
+    background: #02014d;
+    border-color: var(--yellow);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .notch-panel {
+    border: 2px solid var(--yellow);
+  }
+
+  .glass-light,
+  .service-row-active {
+    background: #ffffff;
+    border-color: var(--navy);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .glass-dark {
+    background: #02014d;
+    border-color: var(--yellow);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .field {
+    background: #ffffff;
+    border-color: var(--navy);
+  }
+
+  .service-row {
+    border-color: rgba(3, 1, 100, 0.35);
+  }
+
+  :focus-visible {
+    outline-width: 3px;
+  }
+}
